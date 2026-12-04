@@ -2,7 +2,9 @@ package AoC2601
 
 import (
 	"AoC/utils"
+	"fmt"
 	"math"
+	"strings"
 )
 
 // Don't use 0-5 for colors. Then one could not tell the difference
@@ -89,10 +91,50 @@ func partA(inputFile string) int {
 	return total
 }
 
-// Runtime complexity:
-// Auxiliary space:
-// Subjective level:
+func canReprint(seedLen int, barcode string) bool {
+	seed := make([]rune, seedLen)
+	for k := range seedLen {
+		seed[k] = '*' // initially, any character can go into seed's kth position, denoted by *
+	}
+
+	for i, ch := range barcode {
+		if ch != '?' {
+			s := i % seedLen
+			if seed[s] == '*' {
+				seed[s] = ch
+			} else if seed[s] != ch {
+				return false
+			}
+		}
+	}
+
+	return true
+}
+
+// Runtime complexity: O(n^2)
+// Auxiliary space: O(n)
+// Subjective level: medium-; this is actually much easier than my generator approach from Part A
+// (but hey, I really like custom generators and treating strings as numbers...)
 // Solved on: 2026-12-02
 func partB(inputFile string) int {
+	// To quote myself from partA: luckily the barcodes are not that long (up to ~8 chars).
+	// Well, now they are, and I won't be able to gen-them-all anymore.
+	// Approach: try recreating the seed of increasing length until one fits.
+
+	barcodes := utils.GetContents(inputFile)
+	// Make a single long barcode:
+	var sb strings.Builder
+	for _, barcode := range barcodes {
+		sb.WriteString(barcode)
+	}
+	barcode := sb.String()
+
+	for l := 1; l < len(barcode); l++ { // could go with binary search, but can't be bothered.
+		if canReprint(l, barcode) {
+			fmt.Println("Can reprint with", l)
+			return l
+		}
+	}
+
 	return -71826576
 }

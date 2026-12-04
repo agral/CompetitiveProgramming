@@ -93,14 +93,13 @@ func Test_matchesI(t *testing.T) {
 
 }
 
-func Test_parts(t *testing.T) {
+func Test_partA(t *testing.T) {
 	testcases := []struct {
 		input_file string
 		expectedA  int
-		expectedB  int
 	}{
-		{"AoC2604_example.txt", 16, 7893},
-		{"AoC2604_input.txt", -1, -1},
+		{"AoC2604_example.txt", 16},
+		{"AoC2604_input.txt", 7893},
 	}
 
 	for _, tc := range testcases {
@@ -109,6 +108,19 @@ func Test_parts(t *testing.T) {
 			t.Errorf("Testcase partA (%v) failed: want %d, got %d",
 				tc.input_file, tc.expectedA, actualA)
 		}
+	}
+}
+
+func Test_partB(t *testing.T) {
+	testcases := []struct {
+		input_file string
+		expectedB  int
+	}{
+		{"AoC2604_exampleB.txt", 16},
+		{"AoC2604_input.txt", 1995},
+	}
+
+	for _, tc := range testcases {
 		actualB := partB(tc.input_file)
 		if actualB != tc.expectedB {
 			t.Errorf("Testcase partB (%v) failed: want %d, got %d",
