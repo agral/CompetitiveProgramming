@@ -13,6 +13,8 @@ type FancyKeyboard struct {
 }
 
 func (fk *FancyKeyboard) HandleKey(key string) {
+	// PartB safeguard: value must remain at most 9999 (four digits).
+	prev := fk.LCD
 	if key == "oct" { // convert to octal:
 		octalValue, _ := strconv.Atoi(fmt.Sprintf("%o", fk.LCD))
 		fk.LCD = octalValue
@@ -33,6 +35,9 @@ func (fk *FancyKeyboard) HandleKey(key string) {
 		num, _ := strconv.Atoi(key)
 		fk.LCD = fk.LCD*10 + num
 	}
+	if fk.LCD > 9999 { // PartB safeguard
+		fk.LCD = prev
+	}
 }
 
 func GetFancyKeyboard(inputFile string) FancyKeyboard {
@@ -44,7 +49,7 @@ func GetFancyKeyboard(inputFile string) FancyKeyboard {
 		kbd.Keys = append(kbd.Keys, rawKey[1:len(rawKey)-1]) // remove the '[' and ']' characters
 	}
 
-	fmt.Println("GetFancyKeyboard:", kbd)
+	//fmt.Println("GetFancyKeyboard:", kbd)
 	return kbd
 }
 
@@ -78,6 +83,36 @@ func partA(inputFile string) int {
 				kbd.HandleKey(i2)
 				kbd.HandleKey(i3)
 				reachable[kbd.LCD] = true
+			}
+		}
+	}
+
+	sum := 0
+	for key := range reachable {
+		sum += key
+	}
+	fmt.Println(sum)
+	return sum
+}
+
+func partB(inputFile string) int {
+	// Approach: try out each available key with LCD displaying "0".
+	// Repeat with every novel such obtained result.
+	kbd := GetFancyKeyboard(inputFile)
+	reachable := map[int]bool{0: true} // 0 is reachable by doing nothing
+
+	novel := []int{0}
+	for len(novel) > 0 {
+		//fmt.Println("Exploring new seed value", novel)
+		seed := novel[0]
+		novel = novel[1:]
+		for _, key := range kbd.Keys {
+			kbd.LCD = seed
+			kbd.HandleKey(key)
+			if !reachable[kbd.LCD] {
+				// found a novel value. Record it and later explore from there.
+				reachable[kbd.LCD] = true
+				novel = append(novel, kbd.LCD)
 			}
 		}
 	}
