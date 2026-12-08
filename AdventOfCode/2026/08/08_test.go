@@ -8,7 +8,7 @@ func Test_parts(t *testing.T) {
 		expectedA string
 		expectedB string
 	}{
-		{"AoC2608_example.txt", "dceacbed", "gral"},
+		{"AoC2608_example.txt", "dceacbed", "edebcaac"},
 		{"AoC2608_input.txt", "gral", "gral"},
 	}
 
